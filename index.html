@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Smart-Shop | Live Price Comparison</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Smart<span>-Shop</span></div>
+  <div class="status {% if live_enabled %}live{% endif %}">
+    {% if live_enabled %}● LIVE SEARCH ENABLED{% else %}● LIVE API KEY REQUIRED{% endif %}
+  </div>
+  <a class="admin-link" href="/admin">Admin dashboard</a>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <p class="eyebrow">LIVE PRICE COMPARISON</p>
+    <h1>Search <span>any product</span></h1>
+    <p class="sub">No fixed 9-product list. Enter any product and fetch current shopping results.</p>
+
+    <form id="searchForm" class="searchbox">
+      <input id="query" autocomplete="off" placeholder="Try: iPhone 16 128GB, HP laptop i5, Prestige cooker..." required>
+      <button id="searchBtn" type="submit">Search Live Prices</button>
+    </form>
+
+    <p class="privacy">Search terms and result counts are recorded for the admin dashboard. Visual search processes images on your computer and does not save them. Only the selected product search text is sent to the shopping provider. Voice recognition may use your browser provider.</p>
+    {% if not live_enabled %}
+    <div class="setup-warning">
+      <strong>One-time setup:</strong> add your <code>SERPAPI_KEY</code> environment variable.
+      Until then, the app will not show fake/random prices.
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="shopping-layout">
+    <aside class="filter-sidebar" aria-label="Search filters">
+      <h2>Filters &amp; search tools</h2>
+    <div class="tools">
+      <button type="button" id="voiceBtn">🎙 Voice search</button>
+      <button type="button" id="imageBtn">📁 Upload image</button>
+      <button type="button" id="cameraBtn">📷 Scan with camera</button>
+      <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
+    <section id="cameraPanel" class="camera-panel hidden" aria-label="Live camera scanner">
+      <div class="camera-view"><video id="cameraVideo" autoplay playsinline muted></video><div class="scan-frame" aria-hidden="true"></div></div>
+      <p class="sub">Position the product inside the frame.</p>
+      <button type="button" id="scanBtn" disabled>Scan product</button>
+      <button type="button" id="closeCamera">Close camera</button>
+    </section>
+    <div id="toolStatus" role="status" class="sub"></div>
+    <div id="imagePanel" class="hidden image-panel">
+      <div class="visual-preview"><img id="preview" alt="Selected product image"><div id="boxes"></div></div>
+      <div><label for="imageLabels">Detected products</label><select id="imageLabels"></select><div id="productChoices"></div><button type="button" id="searchDetected">Search selected product</button><p class="sub">Choose a product to highlight it and refine its search text.</p></div>
+    </div>
+    <div class="budget">
+      <strong>Budget (₹)</strong>
+      <label>Min <input id="minPrice" type="number" min="0" step="any" placeholder="0"></label>
+      <label>Max <input id="maxPrice" type="number" min="0" step="any" placeholder="No limit"></label>
+      <button type="button" id="resetBudget">Clear</button>
+    </div>
+      <button type="button" id="applyBudget" class="apply-budget">Apply budget</button>
+    </aside>
+    <div class="shopping-results">
+  <section id="meta" class="meta hidden"></section>
+  <section id="summary" class="summary hidden"></section>
+  <section id="results" class="results"></section>
+  <nav id="pagination" class="pagination hidden" aria-label="Product result pages"></nav>
+    </div>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

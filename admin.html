@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart-Shop Admin</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head><body>
+<header class="topbar"><div class="brand">Smart<span>-Shop</span> Admin</div><a class="admin-link" href="/">Back to shop</a></header>
+<main class="container"><h1>Admin <span>Dashboard</span></h1>
+{% if not configured %}<div class="error">Set SHOP_ADMIN_PASSWORD in the terminal and restart the server to enable admin access.</div>
+{% elif not logged_in %}<section class="admin-panel"><h2>Administrator login</h2>{% if error %}<p class="error">{{ error }}</p>{% endif %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Password <input class="admin-input" name="password" type="password" required autocomplete="current-password"></label> <button class="admin-button">Sign in</button></form></section>
+{% else %}
+<p>Activity from this browser only. Offer clicks indicate interest, not confirmed purchases.</p>
+<div class="summary" id="stats"></div>
+<div class="analytics-grid">
+{% for id,title in [('popular','Most clicked product searches'),('searches','Most searched products'),('platforms','Shopping platform clicks'),('methods','Search methods'),('daily','Daily search activity')] %}
+<section class="admin-panel"><h2>{{ title }}</h2><div class="chart-wrap"><canvas id="{{ id }}"></canvas></div></section>
+{% endfor %}
+</div>
+<section class="admin-panel"><h2>Recent activity</h2><div style="overflow:auto"><table><thead><tr><th>Product</th><th>Activity</th><th>Date</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+<div class="admin-actions"><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="admin-button">Sign out</button></form><button class="admin-button" id="clearAnalytics">Clear local analytics</button></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static',filename='admin-analytics.js') }}"></script>
+{% endif %}</main></body></html>
